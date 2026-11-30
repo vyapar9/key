@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🔑 CHEN SINGH - Master Key Generator & Subscription Register</title>
+<title>🔑 CHEN SINGH - Master Key Generator (CS Format)</title>
 <style>
   * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
   body { margin: 0; background: #09090b; color: #fff; padding: 14px; display: flex; justify-content: center; }
@@ -36,14 +36,14 @@
   <div class="card">
     <div style="text-align:center;">
       <span class="badge">🔐 ADMIN ONLY • CHEN SINGH (8770878509)</span>
-      <h1>🔑 Master Key Generator</h1>
-      <div class="sub">केवल Activation Key जनरेटर और सब्सक्रिप्शन ग्राहक रजिस्टर</div>
+      <h1>🔑 Master Key Generator (CS Format)</h1>
+      <div class="sub">सीधे CS-XXXXX-XXXX फॉर्मेट में वन-टाइम चाबी जनरेटर व ग्राहक रजिस्टर</div>
     </div>
 
     <div class="grid">
       <div>
         <label>1️⃣ ग्राहक का Device ID *</label>
-        <input type="text" id="custDevId" placeholder="जैसे: 48291" autocomplete="off">
+        <input type="text" id="custDevId" placeholder="जैसे: 81926" autocomplete="off">
       </div>
       <div>
         <label>2️⃣ सब्सक्रिप्शन प्लान चुनें *</label>
@@ -64,7 +64,7 @@
       </div>
     </div>
 
-    <button type="button" class="btn-gen" onclick="generateAndSaveKey()">⚡ चाबी बनाएं और रिकॉर्ड सेव करें</button>
+    <button type="button" class="btn-gen" onclick="generateAndSaveKey()">⚡ CS चाबी बनाएं और रिकॉर्ड सेव करें</button>
 
     <div class="res-box" id="resultBox">
       <div style="font-size:12px;color:#94a3b8;">वन-टाइम Activation Key तैयार है:</div>
@@ -109,7 +109,6 @@
     </div>
   </div>
 </div>
-
 <script>
 (function() {
   if (!sessionStorage.getItem("chen_admin_ok")) {
@@ -139,14 +138,14 @@ function generateAndSaveKey() {
   var shopName = (document.getElementById("custShopName").value || "").trim() || "ग्राहक";
   var phone = (document.getElementById("custPhone").value || "").replace(/\D/g, "");
   var planParts = document.getElementById("planSelect").value.split("|");
-  var days = Number(planParts[0]);
-  var price = Number(planParts[1]);
+  var days = Number(planParts.at(0));
+  var price = Number(planParts.at(1));
 
   if (!rawId) return alert("⚠️ कृपया ग्राहक का Device ID डालें!");
 
   var numId = Number(rawId.replace(/\D/g, "")) || 12345;
-  var code = ((numId * 73 + days * 19 + 8509) % 900000) + 100000;
-  var key = "CHEN-" + days + "-" + code;
+  var pin = ((numId * 7 + days * 13 + 8509) % 9000) + 1000;
+  var key = "CS-" + rawId + "-" + pin;
 
   var now = Date.now();
   var expTs = now + (days * 86400 * 1000);
@@ -179,20 +178,18 @@ function generateAndSaveKey() {
   document.getElementById("custPhone").value = "";
 }
 
+function copyCurrentKey() {
+  if (!latestRecord) return;
+  navigator.clipboard.writeText(latestRecord.key);
+  alert("✅ चाबी कॉपी हो गई: " + latestRecord.key);
+}
+
 function openWaForRecord(rec) {
   var msg = "नमस्ते *" + rec.shopName + "* 🙏\nआपका *Mobile Showroom Pro* सॉफ्टवेयर *" + rec.days + " दिनों* (समाप्ति: " + rec.endDate + ") के लिए एक्टिवेट करने की वन-टाइम चाबी:\n\n🔑 *Activation Key:* `" + rec.key + "`\n\nऐप में यह चाबी डालकर अनलॉक करें।\n— *CHEN SINGH (8770878509)*";
   var url = (rec.phone && rec.phone.length >= 10)
     ? ("whatsapp://send?phone=91" + rec.phone.slice(-10) + "&text=" + encodeURIComponent(msg))
     : ("whatsapp://send?text=" + encodeURIComponent(msg));
   window.location.href = url;
-}
-
-function openWaForRecord(rec) {
-  var msg = "नमस्ते *" + rec.shopName + "* 🙏\nआपका *Mobile Showroom Pro* सॉफ्टवेयर *" + rec.days + " दिनों* (समाप्ति: " + rec.endDate + ") के लिए एक्टिवेट करने की वन-टाइम चाबी:\n\n🔑 *Activation Key:* `" + rec.key + "`\n\nऐप में यह चाबी डालकर अनलॉक करें।\n— *CHEN SINGH (8770878509)*";
-  var url = (rec.phone && rec.phone.length >= 10)
-    ? ("https://wa.me" + rec.phone.slice(-10) + "?text=" + encodeURIComponent(msg))
-    : ("https://wa.me" + encodeURIComponent(msg));
-  window.open(url, "_blank");
 }
 
 function sendCurrentWhatsApp() {
@@ -222,7 +219,6 @@ function renderRecords() {
   var tb = document.getElementById("recordTableBody");
   tb.innerHTML = filtered.map(function(r) {
     var isActive = Number(r.expTs || 0) > now;
-    var statusBadge = isActive
     var statusBadge = isActive
       ? '<span style="color:#4ade80;font-weight:bold;">● सक्रिय</span>'
       : '<span style="color:#f87171;font-weight:bold;">● समाप्त</span>';
@@ -259,7 +255,7 @@ function exportBackup() {
 }
 
 function importBackup(e) {
-  var f = e.target.files[0];
+  var f = e.target.files.item(0);
   if (!f) return;
   var reader = new FileReader();
   reader.onload = function(ev) {
@@ -276,92 +272,5 @@ function importBackup(e) {
 
 renderRecords();
 </script>
- <style>
-/* 🌟 SECOND FILE — EMERALD, SUNSET & RUBY MULTI-COLOR THEME (100% DIFFERENT FROM FILE 1) */
-body {
-  background: radial-gradient(circle at top, #052e16 0%, #090d0c 65%, #030706 100%) !important;
-}
-
-/* 1. मुख्य बैनर (Emerald Green + Warm Bronze + Gold Glow) */
-.poster {
-  background: linear-gradient(135deg, #022c22 0%, #065f46 45%, #78350f 85%, #022c22 100%) !important;
-  border: 3px solid #34d399 !important;
-  box-shadow: 0 0 30px rgba(16, 185, 129, 0.5), 0 0 15px rgba(245, 158, 11, 0.35) !important;
-}
-.owner-pill {
-  background: linear-gradient(90deg, #022c22, #14532d) !important;
-  border: 2px solid #fbbf24 !important;
-}
-.tag:nth-child(1) { background: #7f1d1d !important; border-color: #f87171 !important; color: #fee2e2 !important; }
-.tag:nth-child(2) { background: #78350f !important; border-color: #fbbf24 !important; color: #fef3c7 !important; }
-.tag:nth-child(3) { background: #1e3a8a !important; border-color: #60a5fa !important; color: #dbeafe !important; }
-
-/* 2. EMI रिमाइंडर बॉक्स (Warm Gold & Amber Border) */
-.emi-box {
-  background: linear-gradient(180deg, #0c1713 0%, #111815 100%) !important;
-  border: 2px solid #f59e0b !important;
-  box-shadow: 0 8px 25px rgba(245, 158, 11, 0.18) !important;
-}
-
-/* 3. नेविगेशन टैब्स — File 1 से एकदम अलग रंग */
-.tabs {
-  background: rgba(6, 24, 18, 0.92) !important;
-  border: 1px solid #10b981 !important;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55) !important;
-}
-.tabs .tbtn:nth-child(1) { background: linear-gradient(135deg, #0d9488, #115e59) !important; border-color: #5eead4 !important; }
-.tabs .tbtn:nth-child(2) { background: linear-gradient(135deg, #e11d48, #9f1239) !important; border-color: #fda4af !important; }
-.tabs .tbtn:nth-child(3) { background: linear-gradient(135deg, #d97706, #92400e) !important; border-color: #fcd34d !important; }
-.tabs .tbtn:nth-child(4) { background: linear-gradient(135deg, #4f46e5, #3730a3) !important; border-color: #a5b4fc !important; }
-.tabs .tbtn:nth-child(5) { background: linear-gradient(135deg, #16a34a, #166534) !important; border-color: #86efac !important; }
-.tabs .tbtn:nth-child(6) { background: linear-gradient(135deg, #ea580c, #9a3412) !important; border-color: #fdba74 !important; }
-#ajayUdhaarNavBtn { background: linear-gradient(135deg, #c026d3, #86198f) !important; border: 1px solid #f0abfc !important; }
-#ajayPhoneLogNavBtn { background: linear-gradient(135deg, #0284c7, #075985) !important; border: 1px solid #7dd3fc !important; }
-#ajaySupplierNavBtn { background: linear-gradient(135deg, #b91c1c, #7f1d1d) !important; border: 1px solid #fca5a5 !important; }
-
-.tabs button.active {
-  box-shadow: 0 0 18px rgba(52, 211, 153, 0.9) !important;
-  transform: translateY(-2px);
-  border: 2px solid #ffffff !important;
-}
-
-/* 4. पैनल (Panels) और इनपुट बॉक्स */
-.panel {
-  background: linear-gradient(180deg, #0f1c18 0%, #09120f 100%) !important;
-  border: 1px solid #10b981 !important;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65) !important;
-}
-input, select {
-  background: #132a23 !important;
-  border: 1px solid #34d399 !important;
-  color: #f8fafc !important;
-}
-input:focus, select:focus {
-  outline: none !important;
-  border-color: #fbbf24 !important;
-  box-shadow: 0 0 8px rgba(251, 191, 36, 0.45) !important;
-}
-
-/* 5. डैशबोर्ड के हर KPI कार्ड का अपना अलग यूनिक रंग */
-.kpis .kpi:nth-child(1) { background: linear-gradient(135deg, #134e4a, #09120f) !important; border-top: 4px solid #2dd4bf !important; }
-.kpis .kpi:nth-child(2) { background: linear-gradient(135deg, #881337, #09120f) !important; border-top: 4px solid #fb7185 !important; }
-.kpis .kpi:nth-child(3) { background: linear-gradient(135deg, #78350f, #09120f) !important; border-top: 4px solid #fbbf24 !important; }
-.kpis .kpi:nth-child(4) { background: linear-gradient(135deg, #7f1d1d, #09120f) !important; border-top: 4px solid #f87171 !important; }
-.kpis .kpi:nth-child(5) { background: linear-gradient(135deg, #312e81, #09120f) !important; border-top: 4px solid #818cf8 !important; }
-.kpis .kpi:nth-child(6) { background: linear-gradient(135deg, #701a75, #09120f) !important; border-top: 4px solid #e879f9 !important; }
-#dashUdhaarLiveCard { background: linear-gradient(135deg, #9a3412, #09120f) !important; border-top: 4px solid #fdba74 !important; }
-#dashNetCashCard { background: linear-gradient(135deg, #065f46, #09120f) !important; border-top: 4px solid #34d399 !important; }
-
-/* 6. हर टेबल की हेडिंग का अपना अलग रंग */
-#p-dash th { background: linear-gradient(90deg, #0f766e, #115e59) !important; color: #fef08a !important; }
-#p-acc th  { background: linear-gradient(90deg, #be123c, #881337) !important; color: #fef08a !important; }
-#p-ph th   { background: linear-gradient(90deg, #b45309, #78350f) !important; color: #fef08a !important; }
-#p-rep th  { background: linear-gradient(90deg, #3730a3, #312e81) !important; color: #fef08a !important; }
-#p-tx th   { background: linear-gradient(90deg, #15803d, #14532d) !important; color: #fef08a !important; }
-
-tbody tr:hover {
-  background: rgba(52, 211, 153, 0.12) !important;
-}
-</style>
 </body>
 </html>
