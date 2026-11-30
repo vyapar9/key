@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🔑 CHEN SINGH - Master Key Generator (CS Format)</title>
+<title>🔑 CHEN SINGH - Master Key Generator (CS1/CS3/CS6/CS12)</title>
 <style>
   * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
   body { margin: 0; background: #09090b; color: #fff; padding: 14px; display: flex; justify-content: center; }
@@ -36,22 +36,22 @@
   <div class="card">
     <div style="text-align:center;">
       <span class="badge">🔐 ADMIN ONLY • CHEN SINGH (8770878509)</span>
-      <h1>🔑 Master Key Generator (CS Format)</h1>
-      <div class="sub">सीधे CS-XXXXX-XXXX फॉर्मेट में वन-टाइम चाबी जनरेटर व ग्राहक रजिस्टर</div>
+      <h1>🔑 Master Key Generator</h1>
+      <div class="sub">सीधे CS1 / CS3 / CS6 / CS12 असली फॉर्मेट में चाबी जनरेटर</div>
     </div>
 
     <div class="grid">
       <div>
-        <label>1️⃣ ग्राहक का Device ID *</label>
-        <input type="text" id="custDevId" placeholder="जैसे: 81926" autocomplete="off">
+        <label>1️⃣ ग्राहक का 5-अंक Device ID *</label>
+        <input type="number" id="custDevId" placeholder="जैसे: 81926" autocomplete="off">
       </div>
       <div>
         <label>2️⃣ सब्सक्रिप्शन प्लान चुनें *</label>
         <select id="planSelect">
-          <option value="30|299">1 महीना (30 दिन) — ₹299</option>
-          <option value="90|799">3 महीने (90 दिन) — ₹799</option>
-          <option value="180|1499">6 महीने (180 दिन) — ₹1,499</option>
-          <option value="365|2699">12 महीने / 1 साल (365 दिन) — ₹2,699</option>
+          <option value="CS1|30|299">1 महीना (30 दिन) — ₹299</option>
+          <option value="CS3|90|799">3 महीने (90 दिन) — ₹799</option>
+          <option value="CS6|180|1499">6 महीने (180 दिन) — ₹1,499</option>
+          <option value="CS12|365|2699">12 महीने / 1 साल (365 दिन) — ₹2,699</option>
         </select>
       </div>
       <div>
@@ -64,7 +64,7 @@
       </div>
     </div>
 
-    <button type="button" class="btn-gen" onclick="generateAndSaveKey()">⚡ CS चाबी बनाएं और रिकॉर्ड सेव करें</button>
+    <button type="button" class="btn-gen" onclick="generateAndSaveKey()">⚡ Activation Key बनाएं और सेव करें</button>
 
     <div class="res-box" id="resultBox">
       <div style="font-size:12px;color:#94a3b8;">वन-टाइम Activation Key तैयार है:</div>
@@ -134,18 +134,21 @@ function saveRecords(list) {
 }
 
 function generateAndSaveKey() {
-  var rawId = (document.getElementById("custDevId").value || "").trim().toUpperCase();
+  var rawId = (document.getElementById("custDevId").value || "").replace(/\D/g, "");
   var shopName = (document.getElementById("custShopName").value || "").trim() || "ग्राहक";
   var phone = (document.getElementById("custPhone").value || "").replace(/\D/g, "");
   var planParts = document.getElementById("planSelect").value.split("|");
-  var days = Number(planParts.at(0));
-  var price = Number(planParts.at(1));
+  var prefix = planParts[0];
+  var days = Number(planParts[1]);
+  var price = Number(planParts[2]);
 
-  if (!rawId) return alert("⚠️ कृपया ग्राहक का Device ID डालें!");
+  if (!rawId) return alert("⚠️ कृपया ग्राहक का 5-अंक का Device ID डालें!");
 
-  var numId = Number(rawId.replace(/\D/g, "")) || 12345;
-  var pin = ((numId * 7 + days * 13 + 8509) % 9000) + 1000;
-  var key = "CS-" + rawId + "-" + pin;
+  // 100% सटीक वही फॉर्मूला जो आपके ग्राहक के ऐप में लगा है
+  var secretSeed = 8770878509;
+  var numId = Number(rawId);
+  var sig = String(((numId * 73 + days * 19 + (secretSeed % 9973)) % 9000) + 1000);
+  var key = prefix + "-" + rawId + "-" + sig;
 
   var now = Date.now();
   var expTs = now + (days * 86400 * 1000);
@@ -255,7 +258,7 @@ function exportBackup() {
 }
 
 function importBackup(e) {
-  var f = e.target.files.item(0);
+  var f = e.target.files[0];
   if (!f) return;
   var reader = new FileReader();
   reader.onload = function(ev) {
