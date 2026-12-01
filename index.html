@@ -236,5 +236,327 @@ function importCrmBackup(e) {
 
 renderCustomers();
 </script>
+ <!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ajay Thakur — Key Generator & Remote Lock Control</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+  body { background: #090d16; color: #fff; margin: 0; padding: 14px; }
+  .wrap { max-width: 1020px; margin: 0 auto; }
+  .card { background: #1e293b; border: 2px solid #facc15; padding: 18px; border-radius: 14px; margin-bottom: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+  h2, h3 { color: #fde047; margin-top: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  input, select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #38bdf8; background: #0f172a; color: #fff; font-size: 14px; }
+  .btn { padding: 10px 14px; border: none; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; color: #fff; }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .stat-box { flex: 1; min-width: 150px; background: #0f172a; border-top: 4px solid #38bdf8; padding: 12px; border-radius: 8px; text-align: center; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  th { background: #1d4ed8; color: #fde047; padding: 9px; text-align: left; }
+  td { padding: 9px; border-bottom: 1px solid #334155; }
+  tr:hover { background: rgba(56, 189, 248, 0.08); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <!-- Master Cloud URL Config -->
+  <div class="card" style="border-color:#38bdf8; padding:14px;">
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <input id="master-sheet-url" placeholder="🌐 यहाँ अपनी Google Sheet Web App URL पेस्ट करें (Remote Lock/Unlock के लिए)..." style="flex:1; min-width:240px;">
+      <button class="btn" style="background:#0284c7;" onclick="saveMasterUrl()">💾 URL सेव करें</button>
+    </div>
+    <div id="url-status" style="font-size:12px; color:#4ade80; margin-top:6px;"></div>
+  </div>
+
+  <!-- Top Generator Box -->
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <h2 style="margin:0;">🔑 Ajay Thakur — Key Generator & Remote Control</h2>
+      <div style="display:flex; gap:6px;">
+        <button class="btn" style="background:#0284c7; padding:7px 12px; font-size:12px;" onclick="exportCrmBackup()">⬇️ बैकअप</button>
+        <label class="btn" style="background:#7c3aed; padding:7px 12px; font-size:12px; display:inline-block;">📥 लोड <input type="file" accept=".json" onchange="importCrmBackup(event)" style="display:none;"></label>
+      </div>
+    </div>
+
+    <div class="grid">
+      <input id="c-name" placeholder="👤 ग्राहक का नाम *">
+      <input id="c-shop" placeholder="🏪 दुकान का नाम (Shop Name)">
+      <input id="c-phone" type="number" placeholder="📞 WhatsApp मोबाइल (10 अंक) *">
+      <input id="did" placeholder="🆔 Device ID (जैसे SVP-452819) *" style="border-color:#facc15; font-weight:bold;">
+      <select id="pln" style="color:#4ade80; font-weight:bold;">
+        <option value="1M" data-price="149" data-days="30" data-label="1 Month Plan">1 Month Plan — ₹149 (30 दिन)</option>
+        <option value="3M" data-price="399" data-days="90" data-label="3 Months Plan">3 Months Plan — ₹399 (90 दिन)</option>
+        <option value="6M" data-price="749" data-days="180" data-label="6 Months Plan">6 Months Plan — ₹749 (180 दिन)</option>
+        <option value="1Y" data-price="1499" data-days="365" data-label="1 Year Plan">1 Year Plan — ₹1499 (365 दिन)</option>
+      </select>
+    </div>
+
+    <button class="btn" style="width:100%; background:#16a34a; font-size:16px;" onclick="genAndSaveKey()">⚡ Key बनाएं व क्लाउड पर एक्टिव करें</button>
+
+    <div id="result-box" style="display:none; margin-top:14px; background:#0f172a; border:2px solid #4ade80; border-radius:10px; padding:14px; text-align:center;">
+      <div style="font-size:13px; color:#94a3b8;">जनरेट की गई Activation Key:</div>
+      <div id="out" style="font-size:24px; font-weight:900; color:#fde047; letter-spacing:1.5px; margin:6px 0; user-select:all;">---</div>
+      <button id="send-wa-key-btn" class="btn" style="background:#25d366; color:#000; font-size:15px; margin-top:6px;">📲 सीधे ग्राहक के WhatsApp पर Key भेजें</button>
+    </div>
+  </div>
+
+  <!-- Summary Stats & Customer Database Table -->
+  <div class="card" style="border-color:#38bdf8;">
+    <div class="stats">
+      <div class="stat-box" style="border-top-color:#38bdf8;"><div style="color:#94a3b8;font-size:12px;">कुल ग्राहक</div><div id="st-total" style="font-size:22px;font-weight:bold;color:#38bdf8;">0</div></div>
+      <div class="stat-box" style="border-top-color:#4ade80;"><div style="color:#94a3b8;font-size:12px;">कुल कमाई</div><div id="st-earn" style="font-size:22px;font-weight:bold;color:#4ade80;">₹0</div></div>
+      <div class="stat-box" style="border-top-color:#f87171;"><div style="color:#94a3b8;font-size:12px;">लॉक / एक्सपायर</div><div id="st-exp" style="font-size:22px;font-weight:bold;color:#f87171;">0</div></div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <h3 style="margin:0; color:#38bdf8;">📋 सभी ग्राहक (घर बैठे Lock / Unlock कंट्रोल)</h3>
+      <input id="search-cust" onkeyup="renderCustomers()" placeholder="🔍 नाम, दुकान, मोबाइल या ID खोजें..." style="max-width:280px;">
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>तारीख</th>
+            <th>ग्राहक व दुकान</th>
+            <th>Device ID</th>
+            <th>प्लान</th>
+            <th>Activation Key</th>
+            <th>स्थिति</th>
+            <th>रिमोट कंट्रोल व एक्शन</th>
+          </tr>
+        </thead>
+        <tbody id="cust-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+var crmList = JSON.parse(localStorage.getItem("ajay_key_crm_v1") || "[]");
+var masterUrl = localStorage.getItem("ajay_master_lic_url") || "";
+document.getElementById("master-sheet-url").value = masterUrl;
+updateUrlStatus();
+
+function saveMasterUrl() {
+  masterUrl = document.getElementById("master-sheet-url").value.trim();
+  localStorage.setItem("ajay_master_lic_url", masterUrl);
+  updateUrlStatus();
+  alert("✅ Master Google Sheet URL सेव हो गई!");
+}
+
+function updateUrlStatus() {
+  document.getElementById("url-status").innerText = masterUrl
+    ? "✅ क्लाउड रिमोट कंट्रोल जुड़ा हुआ है (Google Sheet Active)"
+    : "⚠️ कृपया ऊपर अपनी Google Sheet Web App URL डालकर सेव करें";
+}
+
+function makeKeyFormula(idStr, planCode) {
+  var num = Number(String(idStr).replace(/\D/g, "")) || 123456;
+  var mult = (planCode === "1M") ? 7 : (planCode === "3M" ? 13 : (planCode === "6M" ? 17 : 19));
+  var code = ((num * mult) + 87709) % 900000 + 100000;
+  return "AJAY-" + planCode + "-" + code;
+}
+
+function syncLicenseToCloud(payloadObj, alertMsg) {
+  if (!masterUrl) return;
+  fetch(masterUrl, {
+    method: "POST",
+    mode: "no-cors",
+    body: JSON.stringify(payloadObj)
+  }).then(function() {
+    if (alertMsg) alert(alertMsg);
+  }).catch(function() {
+    if (alertMsg) alert("❌ इंटरनेट जांचें!");
+  });
+}
+
+function genAndSaveKey() {
+  var cname = document.getElementById("c-name").value.trim() || "ग्राहक";
+  var cshop = document.getElementById("c-shop").value.trim() || "-";
+  var cphone = document.getElementById("c-phone").value.trim();
+  var idStr = document.getElementById("did").value.trim().toUpperCase();
+
+  if (!idStr) return alert("⚠️ कृपया ग्राहक का Device ID डालें!");
+
+  var plnSel = document.getElementById("pln");
+  var opt = plnSel.options[plnSel.selectedIndex];
+  var planCode = plnSel.value;
+  var price = Number(opt.getAttribute("data-price") || 0);
+  var days = Number(opt.getAttribute("data-days") || 30);
+  var label = opt.getAttribute("data-label") || planCode;
+
+  var key = makeKeyFormula(idStr, planCode);
+  var now = Date.now();
+  var expMs = now + (days * 86400000);
+  var expDateStr = new Date(expMs).toLocaleDateString("en-IN");
+
+  var record = {
+    id: now,
+    date: new Date().toLocaleDateString("en-IN"),
+    name: cname,
+    shop: cshop,
+    phone: cphone,
+    devId: idStr,
+    planCode: planCode,
+    planLabel: label,
+    price: price,
+    key: key,
+    expMs: expMs,
+    expDate: expDateStr,
+    blocked: false
+  };
+
+  crmList.unshift(record);
+  localStorage.setItem("ajay_key_crm_v1", JSON.stringify(crmList));
+
+  // Google Sheet के Licenses टैब में ACTIVE सेव करना
+  syncLicenseToCloud({
+    action: "UPSERT_LICENSE",
+    devId: idStr,
+    name: cname,
+    shop: cshop,
+    phone: cphone,
+    plan: label + " (₹" + price + ")",
+    expDate: expDateStr
+  });
+
+  document.getElementById("out").innerText = key;
+  document.getElementById("result-box").style.display = "block";
+  document.getElementById("send-wa-key-btn").onclick = function() {
+    sendKeyWhatsApp(record);
+  };
+
+  ["c-name", "c-shop", "c-phone", "did"].forEach(function(id) {
+    document.getElementById(id).value = "";
+  });
+
+  renderCustomers();
+}
+
+// घर बैठे ग्राहक के ऐप को Lock (BLOCKED) या Unlock (ACTIVE) करना
+function toggleRemoteLock(idx, shouldBlock) {
+  var rec = crmList[idx];
+  if (!rec) return;
+  if (!masterUrl) return alert("⚠️ पहले ऊपर अपनी Google Sheet URL डालकर सेव करें!");
+
+  var confirmMsg = shouldBlock
+    ? ("🚫 क्या आप '" + rec.name + "' (" + rec.devId + ") का ऐप रिमोटली LOCK (बंद) करना चाहते हैं?\n\nइंटरनेट जुड़ते ही उनका प्लान हट जाएगा!")
+    : ("✅ क्या आप '" + rec.name + "' (" + rec.devId + ") का ऐप दोबारा UNLOCK (चालू) करना चाहते हैं?");
+
+  if (!confirm(confirmMsg)) return;
+
+  rec.blocked = shouldBlock;
+  localStorage.setItem("ajay_key_crm_v1", JSON.stringify(crmList));
+  renderCustomers();
+
+  syncLicenseToCloud({
+    action: "SET_LICENSE_STATUS",
+    devId: rec.devId,
+    status: shouldBlock ? "BLOCKED" : "ACTIVE",
+    name: rec.name,
+    shop: rec.shop,
+    phone: rec.phone,
+    plan: rec.planLabel,
+    expDate: rec.expDate
+  }, shouldBlock ? "🚫 ग्राहक का ऐप LOCK कर दिया गया है!" : "✅ ग्राहक का ऐप UNLOCK कर दिया गया है!");
+}
+
+function sendKeyWhatsApp(rec) {
+  var ph = String(rec.phone || "").replace(/\D/g, "").slice(-10);
+  var msg = "🎉 नमस्ते *" + rec.name + "* जी,\n" +
+            "*Smart Vyapar Pro* सॉफ्टवेयर का आपका *" + rec.planLabel + " (₹" + rec.price + ")* तैयार है!\n\n" +
+            "🆔 *Device ID:* " + rec.devId + "\n" +
+            "🔑 *Activation Key:* *" + rec.key + "*\n" +
+            "📅 *वैलिडिटी:* " + rec.expDate + " तक\n\n" +
+            "कृपया ऐप में Key डालकर अनलॉक कर लें। धन्यवाद! 🙏\n— *Ajay Thakur (8770878509)*";
+
+  if (ph.length === 10) {
+    window.location.href = "whatsapp://send?phone=91" + ph + "&text=" + encodeURIComponent(msg);
+  } else {
+    window.location.href = "whatsapp://send?text=" + encodeURIComponent(msg);
+  }
+}
+
+function renderCustomers() {
+  var q = (document.getElementById("search-cust").value || "").toLowerCase().trim();
+  var tbody = document.getElementById("cust-tbody");
+  var now = Date.now();
+  var totalEarn = 0;
+  var lockOrExpCount = 0;
+
+  crmList.forEach(function(r) {
+    totalEarn += Number(r.price || 0);
+    if (r.blocked || now > r.expMs) lockOrExpCount++;
+  });
+
+  document.getElementById("st-total").innerText = crmList.length;
+  document.getElementById("st-earn").innerText = "₹" + totalEarn;
+  document.getElementById("st-exp").innerText = lockOrExpCount;
+
+  var filtered = crmList.filter(function(r) {
+    return !q || (r.name + " " + r.shop + " " + r.phone + " " + r.devId + " " + r.key).toLowerCase().includes(q);
+  });
+
+  tbody.innerHTML = filtered.length === 0
+    ? '<tr><td colspan="7" style="text-align:center;color:#94a3b8;padding:14px;">अभी कोई ग्राहक रिकॉर्ड नहीं है</td></tr>'
+    : filtered.map(function(r) {
+        var realIdx = crmList.indexOf(r);
+        var daysLeft = Math.ceil((r.expMs - now) / 86400000);
+        var statusHtml = r.blocked
+          ? '<span style="color:#f87171;font-weight:900;">🚫 LOCKED (बंद)</span>'
+          : (daysLeft > 0
+              ? '<span style="color:#4ade80;font-weight:bold;">✅ ' + daysLeft + ' दिन बाकी</span><br><small style="color:#94a3b8;">' + r.expDate + '</small>'
+              : '<span style="color:#fbbf24;font-weight:bold;">⚠️ एक्सपायर</span><br><small style="color:#94a3b8;">' + r.expDate + '</small>');
+
+        var lockBtn = r.blocked
+          ? '<button class="btn" style="background:#16a34a;padding:5px 8px;font-size:11px;margin-right:4px;" onclick="toggleRemoteLock(' + realIdx + ', false)">✅ Unlock</button>'
+          : '<button class="btn" style="background:#d97706;padding:5px 8px;font-size:11px;margin-right:4px;" onclick="toggleRemoteLock(' + realIdx + ', true)">🚫 Lock</button>';
+
+        return '<tr>' +
+          '<td>' + r.date + '</td>' +
+          '<td><b>' + r.name + '</b><br><small style="color:#38bdf8;">🏪 ' + r.shop + '</small><br><small style="color:#fde047;">📞 ' + (r.phone || "-") + '</small></td>' +
+          '<td style="font-weight:bold;color:#7dd3fc;">' + r.devId + '</td>' +
+          '<td>' + r.planLabel + '<br><b style="color:#4ade80;">₹' + r.price + '</b></td>' +
+          '<td style="font-weight:bold;color:#fde047;user-select:all;">' + r.key + '</td>' +
+          '<td>' + statusHtml + '</td>' +
+          '<td style="white-space:nowrap;">' +
+            lockBtn +
+            '<button class="btn" style="background:#0284c7;padding:5px 8px;font-size:11px;margin-right:4px;" onclick="sendKeyWhatsApp(crmList[' + realIdx + '])">📲 Key</button>' +
+            '<button class="btn" style="background:#dc2626;padding:5px 7px;font-size:11px;" onclick="if(confirm(\'रिकॉर्ड हटाएं?\')){crmList.splice(' + realIdx + ',1);localStorage.setItem(\'ajay_key_crm_v1\',JSON.stringify(crmList));renderCustomers();}">X</button>' +
+          '</td>' +
+        '</tr>';
+      }).join("");
+}
+
+function exportCrmBackup() {
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(crmList, null, 2)], { type: "application/json" }));
+  a.download = "Ajay_Customers_License_Backup.json";
+  a.click();
+}
+
+function importCrmBackup(e) {
+  var f = e.target.files;
+  if (!f) return;
+  var r = new FileReader();
+  r.onload = function(ev) {
+    try {
+      var arr = JSON.parse(ev.target.result);
+      if (Array.isArray(arr)) {
+        crmList = arr;
+        localStorage.setItem("ajay_key_crm_v1", JSON.stringify(crmList));
+        renderCustomers();
+        alert("✅ रिकॉर्ड लोड हो गया!");
+      }
+    } catch (err) { alert("❌ फाइल गलत है!"); }
+  };
+  r.readAsText(f);
+}
+
+renderCustomers();
+</script>
 </body>
 </html>
