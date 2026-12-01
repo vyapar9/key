@@ -320,5 +320,73 @@ function importCrmBackup(e) {
 
 renderCustomers();
 </script>
+ <script>
+// 🗝️ MASTER KEY — HD Gold & Royal Blue Key Icon + Title
+(function() {
+  document.title = "MASTER KEY 🗝️";
+
+  var c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 512;
+  var ctx = c.getContext("2d");
+
+  // Royal Blue & Dark Navy Gradient Background
+  var grad = ctx.createLinearGradient(0, 0, 512, 512);
+  grad.addColorStop(0, "#1e1b4b");
+  grad.addColorStop(0.5, "#1d4ed8");
+  grad.addColorStop(1, "#0f172a");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Gold Border
+  ctx.strokeStyle = "#facc15";
+  ctx.lineWidth = 28;
+  ctx.strokeRect(14, 14, 484, 484);
+
+  // Big Glowing Gold Key Emoji / Graphic
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "190px 'Segoe UI Emoji', Arial, sans-serif";
+  ctx.fillText("🗝️", 256, 195);
+
+  // Bottom Gold Badge with 'MASTER KEY'
+  ctx.fillStyle = "#facc15";
+  ctx.fillRect(48, 330, 416, 98);
+
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "900 54px Arial, sans-serif";
+  ctx.fillText("MASTER KEY", 256, 382);
+
+  var pngUrl = c.toDataURL("image/png");
+
+  // Favicon सेट करना
+  document.querySelectorAll("link[rel*='icon']").forEach(function(e) { e.remove(); });
+  var l1 = document.createElement("link");
+  l1.rel = "icon";
+  l1.type = "image/png";
+  l1.sizes = "512x512";
+  l1.href = pngUrl;
+  document.head.appendChild(l1);
+
+  // Manifest सेट करना ताकि Desktop Shortcut पर यही नाम और आइकन आए
+  document.querySelectorAll("link[rel='manifest']").forEach(function(e) { e.remove(); });
+  var mf = {
+    name: "MASTER KEY 🗝️",
+    short_name: "MASTER KEY 🗝️",
+    start_url: window.location.pathname,
+    display: "standalone",
+    background_color: "#0f172a",
+    theme_color: "#1d4ed8",
+    icons: [
+      { src: pngUrl, sizes: "192x192", type: "image/png" },
+      { src: pngUrl, sizes: "512x512", type: "image/png" }
+    ]
+  };
+  var ml = document.createElement("link");
+  ml.rel = "manifest";
+  ml.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(mf));
+  document.head.appendChild(ml);
+})();
+</script>
 </body>
 </html>
