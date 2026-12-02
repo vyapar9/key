@@ -124,16 +124,23 @@ function makeKeyFormula(idStr, planCode) {
 
 function syncLicenseToCloud(payloadObj, alertMsg) {
   if (!masterUrl) return;
-  fetch(masterUrl, {
-    method: "POST",
-    mode: "no-cors",
-    body: JSON.stringify(payloadObj)
-  }).then(function() {
-    if (alertMsg) alert(alertMsg);
-  }).catch(function() {
-    if (alertMsg) alert("❌ इंटरनेट जांचें!");
-  });
+  var q = "?set_dev=" + encodeURIComponent(payloadObj.devId || "") +
+          "&status=" + encodeURIComponent(payloadObj.status || "ACTIVE") +
+          "&name=" + encodeURIComponent(payloadObj.name || "-") +
+          "&shop=" + encodeURIComponent(payloadObj.shop || "-") +
+          "&phone=" + encodeURIComponent(payloadObj.phone || "-") +
+          "&plan=" + encodeURIComponent(payloadObj.plan || "-") +
+          "&expDate=" + encodeURIComponent(payloadObj.expDate || "-");
+  fetch(masterUrl + q)
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      if (alertMsg) alert(alertMsg + "\n(Sheet Status: " + (res.licStatus || "OK") + ")");
+    })
+    .catch(function() {
+      if (alertMsg) alert("❌ इंटरनेट या URL जांचें!");
+    });
 }
+
 
 function genAndSaveKey() {
   var cname = document.getElementById("c-name").value.trim() || "ग्राहक";
